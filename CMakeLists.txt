@@ -7,7 +7,7 @@ FetchContent_Declare(ili9488
     GIT_TAG v2.0.0
     GIT_SHALLOW TRUE)
 FetchContent_Declare(xpt2046
-    GIT_REPOSITORY https://github.com/survive-in-night/XPT2046.git
+    GIT_REPOSITORY https://github.com/survive-in-night/XPT2046-STM32F4.git
     GIT_TAG v1.0.0
     GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(ili9488 xpt2046)

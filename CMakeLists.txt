@@ -3,7 +3,7 @@ project(stm32f407_display_touch_demo LANGUAGES C CXX ASM)
 
 include(FetchContent)
 FetchContent_Declare(ili9488
-    GIT_REPOSITORY https://github.com/survive-in-night/ILI9488.git
+    GIT_REPOSITORY https://github.com/survive-in-night/ILI9488-STM32F4.git
     GIT_TAG v2.0.0
     GIT_SHALLOW TRUE)
 FetchContent_Declare(xpt2046

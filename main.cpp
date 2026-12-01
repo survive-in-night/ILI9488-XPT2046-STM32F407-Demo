@@ -1,6 +1,7 @@
 #include "board/Clock.hpp"
-#include "DisplayTouchHardware.hpp"
+#include "Ili9488Display.hpp"
 #include "SystemTimer.hpp"
+#include "Xpt2046Touch.hpp"
 
 namespace
 {
@@ -14,19 +15,26 @@ constexpr int cell = 20;
 constexpr int radius = 9;
 constexpr uint16_t swatches[] = {0xFA69, 0xFDC6, 0x6EAB, 0x2EFC, 0x7C3F, 0xD37D};
 
-DisplayTouchHardware hardware;
+SpiBus displaySpi;
+SpiDmaWriter displayDma;
+DisplayPins displayPins;
+Ili9488Display lcd(displaySpi, displayDma, displayPins);
+SpiBus touchSpi;
+TouchPins touchPins;
+Xpt2046Touch touch(touchSpi, touchPins);
 
-BoardHardwareConfig boardConfig()
+void initDisplayAndTouch()
 {
-  BoardHardwareConfig config{};
-  config.display.spi = {SPI2, {GPIOB, 13}, {GPIOB, 14}, {GPIOB, 15}, 5, 1};
-  config.display.dma = {DMA1, DMA1_Stream4, 0, DMA1_Stream4_IRQn};
-  config.display.pins = {{GPIOB, 12}, {GPIOC, 5}, nullptr};
-  config.touchEnabled = true;
-  config.touch.spi = {SPI1, {GPIOA, 5}, {GPIOA, 6}, {GPIOA, 7}, 5, 5};
-  config.touch.pins = {{GPIOB, 6}, {GPIOB, 7}};
-  config.touch.calibration = {300, 3800, 300, 3800, false, false, true};
-  return config;
+  lcd.setOrientation(Orientation::deg90);
+  displayPins.init({{GPIOB, 12}, {GPIOC, 5}, nullptr});
+  displaySpi.init({SPI2, {GPIOB, 13}, {GPIOB, 14}, {GPIOB, 15}, 5, 1});
+  displayDma.init(displaySpi, {DMA1, DMA1_Stream4, 0, DMA1_Stream4_IRQn});
+  lcd.init();
+
+  touchPins.init({{GPIOB, 6}, {GPIOB, 7}});
+  touchSpi.init({SPI1, {GPIOA, 5}, {GPIOA, 6}, {GPIOA, 7}, 5, 5});
+  constexpr TouchCalibration calibration = {300, 3800, 300, 3800, false, false, true};
+  touch.init(calibration, lcd.width(), lcd.height());
 }
 
 void drawBackground(DisplayDriver &lcd, int left, int top, int right, int bottom)
@@ -91,10 +99,7 @@ int main()
 {
   bsp::clock::configure();
   display_touch::SystemTimer::init(1000);
-  auto &lcd = hardware.display();
-  lcd.setOrientation(display::Orientation::deg90);
-  hardware.init(boardConfig());
-  auto &touch = *hardware.touch();
+  initDisplayAndTouch();
   drawBackground(lcd, 0, 0, lcd.width(), lcd.height());
 
   display_touch::TouchPoint previous{};
